@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paired Significance Protocol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12181B;
+    --ink-soft:#4B5459;
+    --paper:#F2F3EF;
+    --panel:#FFFFFF;
+    --line:#D9DBD3;
+    --line-soft:#E8E9E3;
+    --teal:#1F6F5C;
+    --teal-soft:#E4EFEA;
+    --brick:#A63D40;
+    --brick-soft:#F6E7E5;
+    --navy:#2B4570;
+    --navy-soft:#E9EDF3;
+    --amber:#9C7A1E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--teal); color:#fff; }
+
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:56px 24px 120px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    border-bottom:1px solid var(--line);
+    padding-bottom:32px;
+    margin-bottom:40px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--teal);
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:22px;height:1px;
+    background:var(--teal);
+    display:inline-block;
+  }
+  h1{
+    font-family:'Newsreader', serif;
+    font-weight:500;
+    font-size:44px;
+    line-height:1.08;
+    margin:0 0 16px;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:italic;
+    color:var(--teal);
+  }
+  .hero p{
+    font-size:16px;
+    color:var(--ink-soft);
+    max-width:64ch;
+    margin:0;
+  }
+
+  /* ---------- Cards / Steps ---------- */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:28px 30px;
+    margin-bottom:22px;
+  }
+  .step-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:6px;
+  }
+  .step-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--teal);
+    border:1px solid var(--teal);
+    border-radius:50%;
+    width:26px;height:26px;
+    min-width:26px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .step-title{
+    font-family:'Newsreader', serif;
+    font-weight:600;
+    font-size:21px;
+    margin:0;
+  }
+  .step-sub{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    margin:0 0 18px 38px;
+    max-width:66ch;
+  }
+  .content{ margin-left:38px; }
+
+  /* choice pills */
+  .pill-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    padding:10px 18px;
+    border:1px solid var(--line);
+    border-radius:20px;
+    background:transparent;
+    cursor:pointer;
+    color:var(--ink);
+    transition:all .15s ease;
+  }
+  .pill:hover{ border-color:var(--teal); }
+  .pill.active{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  .custom-n{
+    display:none;
+    align-items:center;
+    gap:8px;
+    margin-top:12px;
+  }
+  .custom-n.show{ display:flex; }
+  .custom-n input{
+    width:70px;
+  }
+
+  /* data table */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+  }
+  th{
+    text-align:left;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:12px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  td{
+    padding:6px 10px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  tr:last-child td{ border-bottom:none; }
+  input[type=number], input[type=text]{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    width:100%;
+    padding:7px 9px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background:#fcfcfb;
+    color:var(--ink);
+  }
+  input:focus, .pill:focus, button:focus{
+    outline:2px solid var(--navy);
+    outline-offset:1px;
+  }
+  .run-idx{ color:var(--ink-soft); }
+
+  .btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:14.5px;
+    padding:13px 26px;
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:3px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .btn:hover{ background:#000; }
+  .btn.secondary{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .btn.secondary:hover{ border-color:var(--ink); }
+
+  .row-actions{ display:flex; gap:12px; margin-top:18px; align-items:center; }
+  .hint{ font-size:13px; color:var(--ink-soft); }
+
+  /* formula block */
+  .formula{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14.5px;
+    background:var(--navy-soft);
+    color:var(--navy);
+    padding:12px 16px;
+    border-radius:3px;
+    margin:0 0 14px;
+    display:inline-block;
+  }
+  .result-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:9px 0;
+    border-bottom:1px dashed var(--line-soft);
+    font-size:14.5px;
+  }
+  .result-line:last-child{ border-bottom:none; }
+  .result-line .label{ color:var(--ink-soft); }
+  .result-line .val{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+  }
+
+  .table-scroll{ overflow-x:auto; }
+
+  #results{ display:none; }
+  #results.show{ display:block; }
+
+  /* verdict banner */
+  .verdict{
+    border-radius:3px;
+    padding:26px 30px;
+    margin-bottom:28px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+  }
+  .verdict.sig{ background:var(--teal-soft); border:1px solid var(--teal); }
+  .verdict.notsig{ background:var(--brick-soft); border:1px solid var(--brick); }
+  .verdict-icon{
+    font-family:'Newsreader', serif;
+    font-size:38px;
+    font-style:italic;
+    min-width:50px;
+  }
+  .verdict.sig .verdict-icon{ color:var(--teal); }
+  .verdict.notsig .verdict-icon{ color:var(--brick); }
+  .verdict h2{
+    font-family:'Newsreader', serif;
+    font-size:22px;
+    margin:0 0 4px;
+    font-weight:600;
+  }
+  .verdict p{ margin:0; color:var(--ink-soft); font-size:14px; }
+
+  /* ladder (signature element) */
+  .ladder{
+    display:flex;
+    flex-direction:column-reverse;
+    gap:2px;
+    margin-top:10px;
+  }
+  .ladder-row{
+    display:grid;
+    grid-template-columns:28px 1fr 90px 170px 150px 110px;
+    align-items:center;
+    gap:10px;
+    padding:10px 12px;
+    border-radius:3px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    border:1px solid var(--line-soft);
+    background:#fcfcfb;
+  }
+  .ladder-row.pass{ border-color:var(--teal); background:var(--teal-soft); }
+  .ladder-row.fail{ border-color:var(--brick); background:var(--brick-soft); }
+  .ladder-rank{
+    font-weight:600;
+    color:var(--ink-soft);
+  }
+  .ladder-label{
+    font-family:'IBM Plex Sans',sans-serif;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .tag{
+    font-size:11px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:3px 8px;
+    border-radius:20px;
+  }
+  .tag.pass{ background:var(--teal); color:#fff; }
+  .tag.fail{ background:var(--brick); color:#fff; }
+
+  .hyp-row{
+    display:grid;
+    grid-template-columns:1fr 140px 40px;
+    gap:10px;
+    margin-bottom:8px;
+    align-items:center;
+  }
+  .remove-btn{
+    background:none;border:none;color:var(--brick);
+    cursor:pointer; font-size:18px; line-height:1;
+  }
+
+  .interp-badge{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    padding:4px 10px;
+    border-radius:20px;
+    background:var(--navy-soft);
+    color:var(--navy);
+  }
+
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:12.5px;
+    margin-top:50px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+
+  @media (max-width:640px){
+    h1{ font-size:32px; }
+    .content{ margin-left:0; }
+    .step-sub{ margin-left:0; }
+    .ladder-row{ grid-template-columns:22px 1fr; grid-auto-rows:auto; row-gap:6px; font-size:12px; }
+    .ladder-row > *:nth-child(n+3){ grid-column:1 / -1; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow">Paired Comparison Protocol · 14 Steps</p>
+    <h1>Is the improvement<br><em>actually</em> significant?</h1>
+    <p>Enter accuracies from each experimental run for your proposed model and its baseline. This runs the full protocol — paired t-test, Wilcoxon signed-rank test, effect size, and Holm–Bonferroni correction — and shows the working at every step.</p>
+  </div>
+
+  <!-- STEP 1: choose N -->
+  <div class="card">
+    <div class="step-head">
+      <span class="step-num">1</span>
+      <p class="step-title">How many runs?</p>
+    </div>
+    <p class="step-sub">Each run is one paired observation: an accuracy from the proposed model and the matching accuracy from the baseline.</p>
+    <div class="content">
+      <div class="pill-row" id="nPills">
+        <button class="pill" data-n="5">5 runs</button>
+        <button class="pill active" data-n="10">10 runs</button>
+        <button class="pill" data-n="custom">Custom</button>
+      </div>
+      <div class="custom-n" id="customNWrap">
+        <span class="hint">N =</span>
+        <input type="number" id="customN" min="3" max="50" value="7">
+        <button class="btn secondary" id="applyCustomN" style="padding:8px 16px;font-size:13px;">Use this N</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: data entry -->
+  <div class="card">
+    <div class="step-head">
+      <span class="step-num">2</span>
+      <p class="step-title">Enter the paired accuracies</p>
+    </div>
+    <p class="step-sub">Values as percentages (e.g. 98.49). Sample data is prefilled — overwrite it with your own runs.</p>
+    <div class="content">
+      <div class="table-scroll">
+        <table id="dataTable">
+          <thead>
+            <tr><th style="width:50px;">Run</th><th>Proposed accuracy A<sub>p</sub></th><th>Baseline accuracy A<sub>b</sub></th><th>d<sub>i</sub></th></tr>
+          </thead>
+          <tbody id="dataBody"></tbody>
+        </table>
+      </div>
+      <div class="row-actions">
+        <button class="btn" id="computeBtn">Run the protocol →</button>
+        <span class="hint" id="dataHint"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <div class="verdict" id="verdictBanner">
+      <div class="verdict-icon" id="verdictIcon">?</div>
+      <div>
+        <h2 id="verdictTitle">Verdict pending</h2>
+        <p id="verdictText"></p>
+      </div>
+    </div>
+
+    <!-- Step 3: differences -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">3</span><p class="step-title">Paired differences</p></div>
+      <p class="step-sub">d<sub>i</sub> = A<sub>proposed</sub> − A<sub>baseline</sub>, computed for every run.</p>
+      <div class="content">
+        <div class="formula">d<sub>i</sub> = A<sub>Proposed</sub> − A<sub>Baseline</sub></div>
+        <div class="table-scroll"><table id="diffTable"><thead><tr><th>Run</th><th>A<sub>p</sub></th><th>A<sub>b</sub></th><th>d<sub>i</sub></th></tr></thead><tbody id="diffBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- Step 4: mean diff -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">4</span><p class="step-title">Mean difference</p></div>
+      <p class="step-sub">The average improvement across all runs.</p>
+      <div class="content">
+        <div class="formula">d̄ = (Σ d<sub>i</sub>) / N</div>
+        <div class="result-line"><span class="label">d̄</span><span class="val" id="meanDiffVal">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 5: SD -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">5</span><p class="step-title">Sample standard deviation</p></div>
+      <p class="step-sub">How much the per-run differences vary around the mean.</p>
+      <div class="content">
+        <div class="formula">SD = √( Σ(d<sub>i</sub> − d̄)² / (N − 1) )</div>
+        <div class="result-line"><span class="label">SD</span><span class="val" id="sdVal">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 6: df -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">6</span><p class="step-title">Degrees of freedom</p></div>
+      <div class="content">
+        <div class="formula">df = N − 1</div>
+        <div class="result-line"><span class="label">df</span><span class="val" id="dfVal">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 7: SE -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">7</span><p class="step-title">Standard error</p></div>
+      <div class="content">
+        <div class="formula">SE = SD / √N</div>
+        <div class="result-line"><span class="label">SE</span><span class="val" id="seVal">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 8: t-stat -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">8</span><p class="step-title">One-sample t-statistic</p></div>
+      <div class="content">
+        <div class="formula">t = d̄ / SE</div>
+        <div class="result-line"><span class="label">t</span><span class="val" id="tVal">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 9: p-value (t) -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">9</span><p class="step-title">p-value (paired t-test)</p></div>
+      <p class="step-sub">Probability of seeing this t-statistic, or a more extreme one, under the null hypothesis of no difference.</p>
+      <div class="content">
+        <div class="result-line"><span class="label">two-tailed p-value</span><span class="val" id="pTVal">—</span></div>
+        <div class="result-line"><span class="label">decision (p &lt; 0.05)</span><span class="val" id="pTDecision">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 10: ranks -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">10</span><p class="step-title">Wilcoxon signed-rank setup</p></div>
+      <p class="step-sub">Absolute differences are ranked smallest to largest; tied values share the average rank. Zero differences are dropped.</p>
+      <div class="content">
+        <div class="table-scroll"><table id="rankTable"><thead><tr><th>Run</th><th>d<sub>i</sub></th><th>|d<sub>i</sub>|</th><th>Rank</th><th>Signed rank</th></tr></thead><tbody id="rankBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- Step 11: W+/W- -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">11</span><p class="step-title">Positive and negative rank sums</p></div>
+      <div class="content">
+        <div class="formula">W⁺ = Σ R<sub>i</sub>⁺ &nbsp; &nbsp; W⁻ = Σ R<sub>i</sub>⁻</div>
+        <div class="result-line"><span class="label">W⁺</span><span class="val" id="wPlusVal">—</span></div>
+        <div class="result-line"><span class="label">W⁻</span><span class="val" id="wMinusVal">—</span></div>
+        <div class="result-line"><span class="label">W (smaller of the two)</span><span class="val" id="wVal">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 12: mu/sigma W -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">12</span><p class="step-title">Mean and SD of the Wilcoxon statistic</p></div>
+      <div class="content">
+        <div class="formula">μ<sub>W</sub> = n(n+1)/4 &nbsp; &nbsp; σ<sub>W</sub> = √( n(n+1)(2n+1)/24 )</div>
+        <div class="result-line"><span class="label">μ<sub>W</sub></span><span class="val" id="muWVal">—</span></div>
+        <div class="result-line"><span class="label">σ<sub>W</sub></span><span class="val" id="sigmaWVal">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 13: Z -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">13</span><p class="step-title">Wilcoxon Z-statistic</p></div>
+      <div class="content">
+        <div class="formula">Z = (W − μ<sub>W</sub>) / σ<sub>W</sub></div>
+        <div class="result-line"><span class="label">Z</span><span class="val" id="zVal">—</span></div>
+        <div class="result-line"><span class="label">two-tailed p-value</span><span class="val" id="pWVal">—</span></div>
+        <div class="result-line"><span class="label">decision (p &lt; 0.05)</span><span class="val" id="pWDecision">—</span></div>
+      </div>
+    </div>
+
+    <!-- Step 14: effect size -->
+    <div class="card">
+      <div class="step-head"><span class="step-num">14</span><p class="step-title">Effect size</p></div>
+      <div class="content">
+        <div class="formula">r = |Z| / √N</div>
+        <div class="result-line"><span class="label">r</span><span class="val" id="rVal">—</span></div>
+        <div class="result-line"><span class="label">interpretation</span><span class="val"><span class="interp-badge" id="rInterp">—</span></span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Holm-Bonferroni section (independent, multi-hypothesis) -->
+  <div class="card">
+    <div class="step-head"><span class="step-num">15</span><p class="step-title">Holm–Bonferroni correction</p></div>
+    <p class="step-sub">If you're testing several hypotheses at once — accuracy, precision, recall, F1 — list each p-value here. This ranks them and applies a stepped threshold so the overall false-positive rate stays at α = 0.05.</p>
+    <div class="content">
+      <div id="hypRows"></div>
+      <button class="btn secondary" id="addHypBtn" style="padding:9px 16px;font-size:13px;margin-top:4px;">+ Add hypothesis</button>
+      <div class="row-actions">
+        <button class="btn" id="holmBtn">Apply Holm–Bonferroni →</button>
+      </div>
+      <div id="ladderWrap" style="margin-top:22px;"></div>
+    </div>
+  </div>
+
+  <footer>Paired t-test · Wilcoxon signed-rank · Holm–Bonferroni — computed client-side, nothing leaves this page.</footer>
+</div>
+
+<script>
+/* ---------------- math helpers ---------------- */
+function erf(x){
+  const sign = x<0?-1:1; x=Math.abs(x);
+  const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;
+  const t=1/(1+p*x);
+  const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);
+  return sign*y;
+}
+function normalCDF(z){ return 0.5*(1+erf(z/Math.SQRT2)); }
+
+function gammaln(x){
+  const g=7;
+  const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,
+    771.32342877765313,-176.61502916214059,12.507343278686905,
+    -0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  if(x<0.5){
+    return Math.log(Math.PI/Math.sin(Math.PI*x)) - gammaln(1-x);
+  }
+  x-=1;
+  let a=c[0];
+  const t=x+g+0.5;
+  for(let i=1;i<g+2;i++) a+=c[i]/(x+i);
+  return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a);
+}
+function betacf(a,b,x){
+  const MAXIT=200, EPS=3e-9, FPMIN=1e-300;
+  let qab=a+b, qap=a+1, qam=a-1;
+  let c=1, d=1-qab*x/qap;
+  if(Math.abs(d)<FPMIN) d=FPMIN;
+  d=1/d; let h=d;
+  for(let m=1;m<=MAXIT;m++){
+    const m2=2*m;
+    let aa=m*(b-m)*x/((qam+m2)*(a+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; h*=d*c;
+    aa=-(a+m)*(qab+m)*x/((a+m2)*(qap+m2));
+    d=1+aa*d; if(Math.abs(d)<FPMIN) d=FPMIN;
+    c=1+aa/c; if(Math.abs(c)<FPMIN) c=FPMIN;
+    d=1/d; const del=d*c; h*=del;
+    if(Math.abs(del-1)<EPS) break;
+  }
+  return h;
+}
+function betai(a,b,x){
+  if(x<=0) return 0; if(x>=1) return 1;
+  const bt=Math.exp(gammaln(a+b)-gammaln(a)-gammaln(b)+a*Math.log(x)+b*Math.log(1-x));
+  if(x < (a+1)/(a+b+2)) return bt*betacf(a,b,x)/a;
+  return 1-bt*betacf(b,a,1-x)/b;
+}
+function tCDF(t, df){
+  const x = df/(df+t*t);
+  const ib = betai(df/2, 0.5, x);
+  if(t>=0) return 1-0.5*ib;
+  return 0.5*ib;
+}
+function tTwoTailedP(t, df){
+  const cdf = tCDF(Math.abs(t), df);
+  return 2*(1-cdf);
+}
+function mean(arr){ return arr.reduce((a,b)=>a+b,0)/arr.length; }
+function sampleSD(arr, m){
+  const n=arr.length;
+  if(n<2) return 0;
+  const ss = arr.reduce((a,b)=>a+(b-m)*(b-m),0);
+  return Math.sqrt(ss/(n-1));
+}
+function fmt(x, d=4){
+  if(x===null||x===undefined||Number.isNaN(x)) return '—';
+  return Number(x).toFixed(d);
+}
+
+/* ---------------- state ---------------- */
+let N = 10;
+
+const dataBody = document.getElementById('dataBody');
+const nPills = document.getElementById('nPills');
+const customWrap = document.getElementById('customNWrap');
+const customNInput = document.getElementById('customN');
+
+const sampleProposed = [98.49,97.82,98.10,98.75,97.95,98.30,98.60,98.02,98.44,98.20];
+const sampleBaseline = [96.75,96.10,95.80,96.90,96.20,96.55,97.00,96.30,96.80,96.40];
+
+function buildTable(n){
+  dataBody.innerHTML = '';
+  for(let i=0;i<n;i++){
+    const tr = document.createElement('tr');
+    const p = sampleProposed[i%sampleProposed.length] ?? 98;
+    const b = sampleBaseline[i%sampleBaseline.length] ?? 96;
+    tr.innerHTML = `
+      <td class="run-idx">${i+1}</td>
+      <td><input type="number" step="0.01" class="ap-input" value="${p}"></td>
+      <td><input type="number" step="0.01" class="ab-input" value="${b}"></td>
+      <td class="di-live" style="color:var(--ink-soft);">—</td>
+    `;
+    dataBody.appendChild(tr);
+  }
+  attachLiveDiff();
+  document.getElementById('results').classList.remove('show');
+}
+
+function attachLiveDiff(){
+  document.querySelectorAll('#dataBody tr').forEach(tr=>{
+    const apI = tr.querySelector('.ap-input');
+    const abI = tr.querySelector('.ab-input');
+    const diCell = tr.querySelector('.di-live');
+    const update = ()=>{
+      const ap = parseFloat(apI.value), ab = parseFloat(abI.value);
+      diCell.textContent = (isFinite(ap)&&isFinite(ab)) ? (ap-ab).toFixed(2) : '—';
+    };
+    apI.addEventListener('input', update);
+    abI.addEventListener('input', update);
+    update();
+  });
+}
+
+nPills.querySelectorAll('.pill').forEach(p=>{
+  p.addEventListener('click', ()=>{
+    nPills.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+    if(p.dataset.n === 'custom'){
+      customWrap.classList.add('show');
+    } else {
+      customWrap.classList.remove('show');
+      N = parseInt(p.dataset.n);
+      buildTable(N);
+    }
+  });
+});
+document.getElementById('applyCustomN').addEventListener('click', ()=>{
+  const v = parseInt(customNInput.value);
+  if(v>=3 && v<=50){ N=v; buildTable(N); }
+});
+
+buildTable(N);
+
+/* ---------------- main compute ---------------- */
+document.getElementById('computeBtn').addEventListener('click', runProtocol);
+
+function runProtocol(){
+  const rows = Array.from(document.querySelectorAll('#dataBody tr'));
+  const Ap = rows.map(r=>parseFloat(r.querySelector('.ap-input').value));
+  const Ab = rows.map(r=>parseFloat(r.querySelector('.ab-input').value));
+  if(Ap.some(isNaN) || Ab.some(isNaN)){
+    document.getElementById('dataHint').textContent = 'Please fill in every field before running the protocol.';
+    document.getElementById('dataHint').style.color = 'var(--brick)';
+    return;
+  }
+  document.getElementById('dataHint').textContent = '';
+  const n = Ap.length;
+  const d = Ap.map((v,i)=>v-Ab[i]);
+
+  /* Step 3 */
+  const diffBody = document.getElementById('diffBody');
+  diffBody.innerHTML = d.map((v,i)=>`<tr><td>${i+1}</td><td>${Ap[i].toFixed(2)}</td><td>${Ab[i].toFixed(2)}</td><td style="font-weight:600;color:${v>=0?'var(--teal)':'var(--brick)'}">${v.toFixed(2)}</td></tr>`).join('');
+
+  /* Step 4 */
+  const dbar = mean(d);
+  document.getElementById('meanDiffVal').textContent = fmt(dbar,4);
+
+  /* Step 5 */
+  const sd = sampleSD(d, dbar);
+  document.getElementById('sdVal').textContent = fmt(sd,4);
+
+  /* Step 6 */
+  const df = n-1;
+  document.getElementById('dfVal').textContent = df;
+
+  /* Step 7 */
+  const se = sd/Math.sqrt(n);
+  document.getElementById('seVal').textContent = fmt(se,4);
+
+  /* Step 8 */
+  const t = se===0 ? (dbar===0?0:Infinity*Math.sign(dbar)) : dbar/se;
+  document.getElementById('tVal').textContent = fmt(t,4);
+
+  /* Step 9 */
+  const pT = se===0 ? (dbar===0?1:0) : tTwoTailedP(t, df);
+  document.getElementById('pTVal').textContent = fmt(pT,6);
+  const pTSig = pT < 0.05;
+  const pTDec = document.getElementById('pTDecision');
+  pTDec.textContent = pTSig ? 'Significant' : 'Not significant';
+  pTDec.style.color = pTSig ? 'var(--teal)' : 'var(--brick)';
+
+  /* Step 10: ranks, dropping zeros */
+  const nonZero = d.map((v,i)=>({v, i})).filter(x=>x.v!==0);
+  const absSorted = nonZero.map(x=>({...x, abs:Math.abs(x.v)})).sort((a,b)=>a.abs-b.abs);
+  // assign average rank for ties
+  let ranks = new Array(absSorted.length);
+  let idx=0;
+  while(idx < absSorted.length){
+    let j=idx;
+    while(j+1<absSorted.length && absSorted[j+1].abs===absSorted[idx].abs) j++;
+    const avgRank = (idx+1+j+1)/2;
+    for(let k=idx;k<=j;k++) ranks[k]=avgRank;
+    idx=j+1;
+  }
+  absSorted.forEach((x,k)=> x.rank = ranks[k]);
+  // map back by original index
+  const rankMap = {};
+  absSorted.forEach(x=> rankMap[x.i] = x.rank);
+
+  const rankBody = document.getElementById('rankBody');
+  rankBody.innerHTML = d.map((v,i)=>{
+    if(v===0) return `<tr><td>${i+1}</td><td>0.00</td><td>0.00</td><td>excluded</td><td>excluded</td></tr>`;
+    const r = rankMap[i];
+    const sr = v>0? `+${r}` : `−${r}`;
+    return `<tr><td>${i+1}</td><td>${v.toFixed(2)}</td><td>${Math.abs(v).toFixed(2)}</td><td>${r}</td><td style="color:${v>0?'var(--teal)':'var(--brick)'}">${sr}</td></tr>`;
+  }).join('');
+
+  /* Step 11 */
+  let wPlus=0, wMinus=0;
+  nonZero.forEach(x=>{
+    const r = rankMap[x.i];
+    if(x.v>0) wPlus+=r; else wMinus+=r;
+  });
+  document.getElementById('wPlusVal').textContent = fmt(wPlus,2);
+  document.getElementById('wMinusVal').textContent = fmt(wMinus,2);
+  const W = Math.min(wPlus, wMinus);
+  document.getElementById('wVal').textContent = fmt(W,2);
+
+  /* Step 12 */
+  const nEff = nonZero.length;
+  const muW = nEff*(nEff+1)/4;
+  const sigmaW = Math.sqrt(nEff*(nEff+1)*(2*nEff+1)/24);
+  document.getElementById('muWVal').textContent = fmt(muW,4);
+  document.getElementById('sigmaWVal').textContent = fmt(sigmaW,4);
+
+  /* Step 13 */
+  const z = sigmaW===0? 0 : (W-muW)/sigmaW;
+  document.getElementById('zVal').textContent = fmt(z,4);
+  const pW = 2*(1-normalCDF(Math.abs(z)));
+  document.getElementById('pWVal').textContent = fmt(pW,6);
+  const pWSig = pW < 0.05;
+  const pWDec = document.getElementById('pWDecision');
+  pWDec.textContent = pWSig ? 'Significant' : 'Not significant';
+  pWDec.style.color = pWSig ? 'var(--teal)' : 'var(--brick)';
+
+  /* Step 14 */
+  const r = Math.abs(z)/Math.sqrt(nEff);
+  document.getElementById('rVal').textContent = fmt(r,4);
+  let interp = 'Negligible';
+  if(r>=0.5) interp='Large'; else if(r>=0.3) interp='Medium'; else if(r>=0.1) interp='Small';
+  document.getElementById('rInterp').textContent = interp + ` (r=${fmt(r,3)})`;
+
+  /* Verdict */
+  const bothSig = pTSig && pWSig;
+  const banner = document.getElementById('verdictBanner');
+  const icon = document.getElementById('verdictIcon');
+  const title = document.getElementById('verdictTitle');
+  const text = document.getElementById('verdictText');
+  banner.classList.remove('sig','notsig');
+  if(bothSig){
+    banner.classList.add('sig'); icon.textContent='✓';
+    title.textContent = 'The improvement is statistically significant';
+    text.textContent = `Both the paired t-test (p = ${fmt(pT,4)}) and the Wilcoxon signed-rank test (p = ${fmt(pW,4)}) reject the null hypothesis at α = 0.05, with a ${interp.toLowerCase()} effect size (r = ${fmt(r,3)}).`;
+  } else {
+    banner.classList.add('notsig'); icon.textContent='!';
+    title.textContent = pTSig || pWSig ? 'Mixed evidence — proceed with caution' : 'Not statistically significant';
+    text.textContent = `Paired t-test: p = ${fmt(pT,4)} (${pTSig?'significant':'not significant'}). Wilcoxon: p = ${fmt(pW,4)} (${pWSig?'significant':'not significant'}). Consider more runs before concluding the difference is real.`;
+  }
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------------- Holm-Bonferroni ---------------- */
+const hypRows = document.getElementById('hypRows');
+function addHypRow(label='', p=''){
+  const row = document.createElement('div');
+  row.className='hyp-row';
+  row.innerHTML = `
+    <input type="text" class="hyp-label" placeholder="Hypothesis / metric name" value="${label}">
+    <input type="number" step="0.0001" class="hyp-p" placeholder="p-value" value="${p}">
+    <button class="remove-btn" title="Remove">×</button>
+  `;
+  row.querySelector('.remove-btn').addEventListener('click', ()=> row.remove());
+  hypRows.appendChild(row);
+}
+addHypRow('Accuracy', '');
+addHypRow('Precision', '');
+addHypRow('Recall', '');
+
+document.getElementById('addHypBtn').addEventListener('click', ()=> addHypRow());
+
+document.getElementById('holmBtn').addEventListener('click', ()=>{
+  const rows = Array.from(document.querySelectorAll('.hyp-row'));
+  const hyps = rows.map(r=>({
+    label: r.querySelector('.hyp-label').value || 'Untitled',
+    p: parseFloat(r.querySelector('.hyp-p').value)
+  })).filter(h=>!isNaN(h.p));
+
+  if(hyps.length===0){
+    document.getElementById('ladderWrap').innerHTML = `<p class="hint" style="color:var(--brick);">Enter at least one p-value.</p>`;
+    return;
+  }
+
+  const alpha = 0.05;
+  const M = hyps.length;
+  const sorted = hyps.slice().sort((a,b)=>a.p-b.p);
+  let anyFailed = false;
+  const results = sorted.map((h,idx)=>{
+    const rank = idx+1;
+    const threshold = alpha/(M-rank+1);
+    // sequential Holm rule: once one fails, all subsequent (larger p) also fail
+    let pass;
+    if(anyFailed){ pass=false; }
+    else { pass = h.p < threshold; if(!pass) anyFailed=true; }
+    return {...h, rank, threshold, pass};
+  });
+
+  const firstFailRank = results.find(r=>!r.pass && r.p >= r.threshold && !results.slice(0,r.rank-1).some(x=>!x.pass))?.rank;
+
+  const wrap = document.getElementById('ladderWrap');
+  const header = `
+    <div class="ladder-row" style="border:none;background:none;font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);">
+      <span>Rank i</span><span>Hypothesis</span><span>p-value</span><span>Threshold α/(M−i+1)</span><span>Comparison</span><span>Result</span>
+    </div>`;
+  const rowsHtml = results.slice().reverse().map(r=>{
+    const clearsOwnBar = r.p < r.threshold;
+    const comparison = `${fmt(r.p,5)} ${clearsOwnBar ? '<' : '≥'} ${fmt(r.threshold,5)}`;
+    let note = '';
+    if(!r.pass && clearsOwnBar){
+      note = `<div style="grid-column:1/-1;font-size:11.5px;color:var(--ink-soft);margin-top:4px;">Clears its own threshold, but a lower-ranked hypothesis already failed — Holm's stop rule marks everything after that point as not significant.</div>`;
+    }
+    return `
+    <div class="ladder-row ${r.pass?'pass':'fail'}">
+      <span class="ladder-rank">${r.rank}</span>
+      <span class="ladder-label">${r.label}</span>
+      <span>${fmt(r.p,5)}</span>
+      <span>0.05 / (${M}−${r.rank}+1) = ${fmt(r.threshold,5)}</span>
+      <span style="color:${clearsOwnBar?'var(--teal)':'var(--brick)'}">${comparison}</span>
+      <span class="tag ${r.pass?'pass':'fail'}">${r.pass?'Significant':'Not significant'}</span>
+      ${note}
+    </div>`;
+  }).join('');
+
+  const stopNote = firstFailRank
+    ? `<p class="hint" style="margin-top:14px;">Holm's step-down rule stopped at rank ${firstFailRank} (p ≥ its threshold). That hypothesis and every hypothesis ranked below it are automatically not significant, regardless of their individual p-values.</p>`
+    : `<p class="hint" style="margin-top:14px;color:var(--teal);">Every hypothesis cleared its threshold in sequence — all ${M} are significant.</p>`;
+
+  wrap.innerHTML = header + `<div class="ladder">${rowsHtml}</div>` + stopNote;
+});
+</script>
+</body>
+</html>
